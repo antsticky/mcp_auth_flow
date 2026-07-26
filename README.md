@@ -9,6 +9,6 @@
 
 [Cursor Auth Flow](docs/cursor-mcp-flow.md)
 
-## M2M (Machine-to-Machine) with mTLS + client_credentials
+## Human FE + BE using OIDC + MFA
 
-[M2M Auth Flow](docs/m2m-mcp-flow.md)
+[Human Auth Flow](docs/human-mcp-flow.md)
