@@ -79,7 +79,11 @@ X-Client-Cert-Fingerprint: <sha256>
 See the flow in more detail here: [M2M Auth Flow](docs/m2m-mcp-flow.md)
 
 ### Cursor (Human-bound programmatic client) using OIDC + MFA
-Cursor is a desktop agent that authenticates on behalf of a human user. When the user initiates login, Cursor opens the system browser and redirects the user to the IdP using OIDC with PKCE. The redirect configuration (issuer, client_id, redirect_uri, scopes) is fetched from the `/auth/{company_id}/providers` endpoint or from a generic public provider list. The user signs in at the IdP and completes MFA in the browser. After successful authentication, the IdP returns an authorization code to Cursor’s local MCP proxy callback endpoint. The MCP proxy exchanges this authorization code at the MCP Gateway’s `/auth/{session_id}/auth_token` endpoint, where the gateway validates the authorization code, client_id, issuer, redirect_uri, and PKCE verifier. Once validated, the MCP proxy receives an OIDC access token and uses it to call the MCP Gateway’s `/mcp` endpoint on behalf of the user.
+Cursor is a desktop agent that authenticates on behalf of a human user. When the user initiates login, Cursor opens the system browser and redirects the user to the IdP using OIDC with PKCE. The redirect configuration (`issuer`, `client_id`, `redirect_uri`, `scopes`) is fetched from the `/auth/{company_id}/providers` endpoint or from a generic public provider list.
+
+The user signs in at the IdP and completes MFA in the browser. After successful authentication, the IdP returns an authorization code to Cursor’s local MCP proxy callback endpoint. The MCP proxy exchanges this authorization code at the MCP Gateway’s `/auth/{session_id}/auth_token` endpoint, where the gateway validates the authorization code, client_id, issuer, redirect_uri, and PKCE verifier.
+
+Once validated, the MCP proxy receives an OIDC access token and uses it to call the MCP Gateway’s `/mcp` endpoint on behalf of the user. In this flow, Cursor effectively behaves like a frontend client, with the nuance that the `/login` redirect configuration is provided dynamically through the `/providers` endpoint.
 
 See the flow in more detail here: [Cursor Auth Flow](docs/cursor-mcp-flow.md)
 
