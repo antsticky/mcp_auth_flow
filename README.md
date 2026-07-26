@@ -13,7 +13,7 @@ The recommended security layers include: a CDN (Akamai or Cloudflare), an MCP Ga
 | Flow | Identity | CDN Behavior | Gateway Behavior |
 |------|----------|--------------|------------------|
 | [M2M](docs/m2m-mcp-flow.md) | Machine | Requires mTLS | Validates mTLS + OAuth2 client_credentials |
-| [Cursor](docs/cursor-mcp-flow.md) | Agent + Human | TLS only | Validates OIDC |
+| [Cursor](docs/cursor-mcp-flow.md) | MCP Proxy (Agent + Human) | TLS only | Validates OIDC |
 | [Human FE+BE](docs/human-mcp-flow.md) | Human | TLS only | Validates OIDC + session |
 
 This architecture requires exposing several endpoints on the Frontend and MCP Gateway, but never the MCP Server:
@@ -60,8 +60,16 @@ OAuth2 client_credentials and OIDC tokens represent two different authentication
 ## User Flows
 
 ### M2M (Machine-to-Machine) with mTLS + client_credentials
+In M2M communication the flow is fully automated and never involves human interaction. The client machine first obtains an access token from the IdP using its `client_id` and `client_secret`. It then sends the access token together with its mTLS client certificate to the CDN. The CDN performs the mTLS handshake, validates the certificate, strips any incoming client‑certificate headers, and injects trusted metadata indicating that mTLS validation succeeded. The request is then forwarded to the MCP Gateway’s `/m2m/mcp` endpoint, where the gateway validates both the trusted mTLS metadata and the OAuth2 client_credentials token. The injected metadata looks like:
 
-[M2M Auth Flow](docs/m2m-mcp-flow.md)
+```json
+X-Client-Cert-Valid: true
+X-Client-Cert-Subject: CN=machine123
+X-Client-Cert-Issuer: CN=YourCA
+X-Client-Cert-Fingerprint: <sha256>
+```
+
+See the flow in more detail here: [M2M Auth Flow](docs/m2m-mcp-flow.md)
 
 ### Cursor (Human-bound programmatic client) using OIDC + MFA
 
