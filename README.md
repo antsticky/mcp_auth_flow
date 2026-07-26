@@ -81,9 +81,11 @@ See the flow in more detail here: [M2M Auth Flow](docs/m2m-mcp-flow.md)
 ### Cursor (Human-bound programmatic client) using OIDC + MFA
 Cursor is a desktop agent that authenticates on behalf of a human user. When the user initiates login, Cursor requests the OIDC provider configuration (`issuer`, `client_id`, `redirect_uri`, `scopes`) from the `/auth/{company_id}/providers` endpoint. As part of this step, the MCP Gateway creates a new `session_id`, which Cursor stores and uses throughout the authentication lifecycle.
 
-The user signs in at the IdP and completes MFA in the browser. After successful authentication, the IdP returns an authorization code to Cursor’s local MCP proxy callback endpoint. The MCP proxy exchanges this authorization code at the MCP Gateway’s `/auth/{session_id}/auth_token` endpoint and send back a session id which can be used later like in human interaction, where the gateway validates the authorization code, client_id, issuer, redirect_uri, and PKCE verifier.
+The user signs in at the IdP and completes MFA in the browser. After successful authentication, the IdP returns an authorization code to Cursor’s local MCP proxy callback endpoint. The MCP proxy exchanges this authorization code at the MCP Gateway’s `/auth/{session_id}/auth_token` endpoint, where the gateway validates the `authorization code`, `client_id`, `issuer`, `redirect_uri`, and the PKCE verifier.
 
-Once validated, the MCP proxy receives an OIDC access token and uses it to call the MCP Gateway’s `/mcp` endpoint on behalf of the user. In this flow, Cursor effectively behaves like a frontend client, with the nuance that the `/login` redirect configuration is provided dynamically through the `/providers` endpoint.
+After the authorization‑code exchange, the MCP Gateway returns a short‑lived `access_token` and stores a `refresh_token` inside the session. Cursor uses the access_token to call the /mcp endpoint; if the token is expired or invalid, the MCP proxy attempts to obtain a new one from the MCP Gateway using the stored session_id. If the gateway cannot refresh the token (for example, if the refresh token has expired or been revoked), Cursor prompts the user to reconnect and restart the login flow.
+
+In this flow, Cursor effectively behaves like a frontend client, with the nuance that the `/login` redirect configuration is provided dynamically through the `/providers` endpoint.
 
 See the flow in more detail here: [Cursor Auth Flow](docs/cursor-mcp-flow.md)
 
