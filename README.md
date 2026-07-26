@@ -1,5 +1,11 @@
 # Authentication Flow
 
+## Table of Content
+- [Summary](#summary) 
+- [User Flows](#user-flows)
+   - [M2M (Machine-to-Machine) with mTLS + client_credentials](#m2m-machine-to-machine-with-mtls--client_credentials)
+
+
 ## Summary
 Our aim is to operate a secure MCP server that can be accessed by three distinct identities:
 - human users,
