@@ -4,7 +4,8 @@
 - [Summary](#summary) 
 - [User Flows](#user-flows)
    - [M2M (Machine-to-Machine) with mTLS + client_credentials](#m2m-machine-to-machine-with-mtls--client_credentials)
-
+   - [Cursor (Human-bound programmatic client) using OIDC + MFA](#cursor-human-bound-programmatic-client-using-oidc--mfa)
+   - [Human FE + BE using OIDC + MFA](#human-fe--be-using-oidc--mfa)
 
 ## Summary
 Our aim is to operate a secure MCP server that can be accessed by three distinct identities:
