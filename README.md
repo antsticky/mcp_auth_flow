@@ -1,5 +1,6 @@
-# Main Documentation
+# Authentication Flow
 
-See the full OIDC + MCP sequence diagram here:
 
-👉 [OIDC + MCP Flow](docs/oidc-mcp-flow.md)
+## M2M (Machine-to-Machine) with mTLS + client_credentials
+
+[M2M Auth Flow](docs/m2m-mcp-flow.md)
