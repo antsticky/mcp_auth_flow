@@ -83,12 +83,21 @@ Cursor is a desktop agent that authenticates on behalf of a human user. When the
 
 The user signs in at the IdP and completes MFA in the browser. After successful authentication, the IdP returns an authorization code to Cursor’s local MCP proxy callback endpoint. The MCP proxy exchanges this authorization code at the MCP Gateway’s `/auth/{session_id}/auth_token` endpoint, where the gateway validates the `authorization code`, `client_id`, `issuer`, `redirect_uri`, and the PKCE verifier.
 
-After the authorization‑code exchange, the MCP Gateway returns a short‑lived `access_token` and stores a `refresh_token` inside the session. Cursor uses the access_token to call the /mcp endpoint; if the token is expired or invalid, the MCP proxy attempts to obtain a new one from the MCP Gateway using the stored session_id. If the gateway cannot refresh the token (for example, if the refresh token has expired or been revoked), Cursor prompts the user to reconnect and restart the login flow.
+After the authorization‑code exchange, the MCP Gateway returns a short‑lived `access_token` and stores a `refresh_token` inside the session. Cursor uses the access_token to call the `/mcp` endpoint; if the token is expired or invalid, the MCP proxy attempts to obtain a new one from the MCP Gateway using the stored session_id. If the gateway cannot refresh the token (for example, if the refresh token has expired or been revoked), Cursor prompts the user to reconnect and restart the login flow.
 
 In this flow, Cursor effectively behaves like a frontend client, with the nuance that the `/login` redirect configuration is provided dynamically through the `/providers` endpoint.
 
 See the flow in more detail here: [Cursor Auth Flow](docs/cursor-mcp-flow.md)
 
 ### Human FE + BE using OIDC + MFA
+In the human‑driven flow, the user interacts with the frontend application, which initiates authentication through OIDC with PKCE. When the user clicks “Sign in,” the FE requests the OIDC provider configuration (`issuer`, `client_id`, `redirect_uri`, `scopes`) from the `/auth/{company_id}/providers` endpoint. During this step, the MCP Gateway creates a new session_id and returns it to the FE, which stores it in an **HTTP‑only cookie** to ensure it cannot be accessed or manipulated by client‑side scripts.
 
-[Human Auth Flow](docs/human-mcp-flow.md)
+The FE then redirects the user’s browser to the IdP’s authorization endpoint using the PKCE challenge and the configured redirect URI. The user signs in at the IdP and completes MFA. After successful authentication, the IdP returns an authorization code to the FE’s backend callback endpoint.
+
+The backend exchanges this authorization code at the MCP Gateway’s `/auth/{session_id}/auth_token endpoint`, where the gateway validates the `authorization code`, `client_id`, `issuer`, `redirect_uri`, and the PKCE verifier. Once validated, the MCP Gateway returns a short‑lived access_token and stores a refresh_token inside the session.
+
+The FE uses the access_token to call the MCP Gateway’s `/mcp` endpoint on behalf of the user. When the access token expires, the backend attempts to refresh it by calling `/auth/{session_id}/refresh`. If the refresh token is invalid, expired, or revoked, the backend instructs the FE to restart the login flow, prompting the user to authenticate again.
+
+This flow mirrors the Cursor flow, but with the browser‑based FE acting as the OIDC client and the backend handling the authorization‑code exchange and token lifecycle.
+
+See the flow in more detail here: [Human Auth Flow](docs/human-mcp-flow.md)
